@@ -32,6 +32,7 @@
 #include <setup_payload/OnboardingCodesUtil.h>
 #include <setup_payload/QRCodeSetupPayloadGenerator.h>
 
+#include <descriptor/ameba_matter_taglist.h>
 #include <matter_api.h>
 #include <matter_data_providers.h>
 #include <matter_ota.h>
@@ -204,6 +205,11 @@ static void MatterDevicePostInitWork(intptr_t context)
 #if defined(CONFIG_ENABLE_AMEBA_OPHOURS) && (CONFIG_ENABLE_AMEBA_OPHOURS == 1)
     matter_op_hours();
 #endif
+
+    CHIP_ERROR tagListStatus = chip::app::ameba_matter_taglist_init();
+    if (tagListStatus != CHIP_NO_ERROR) {
+        ChipLogError(DeviceLayer, "Failed to install the endpoint tag lists: %" CHIP_ERROR_FORMAT, tagListStatus.Format());
+    }
 }
 
 void matter_device_post_init(void)
