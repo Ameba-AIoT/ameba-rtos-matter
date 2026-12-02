@@ -15,7 +15,7 @@ extern "C" {
 
 #define MATTER_VERSION_MAJOR 1
 #define MATTER_VERSION_MINOR 6
-#define MATTER_VERSION_PATCH 0
+#define MATTER_VERSION_PATCH 1
 
 /* Helper macros */
 #define MATTER_VERSION_STR_HELPER(x) #x

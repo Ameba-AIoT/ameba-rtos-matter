@@ -4,3 +4,4 @@
 *.s
 *.ii
 *.oo
+tools/toolchain/*.tar.bz2
