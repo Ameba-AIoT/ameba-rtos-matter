@@ -35,18 +35,15 @@ Feel free to explore our curated list of supported ICs below to find the best ma
 | RTL8710E  |![alt text][supported]      | ameba-rtos/release/* |
 | RTL8730E  |![alt text][supported]      | ameba-rtos/release/* |
 | RTL8721F  |![alt text][supported]      | ameba-rtos/release/* |
-| RTL8720F  |![alt text][supported]      | ameba-rtos/master    |
+| RTL8720F  |![alt text][supported]      | ameba-rtos/release/* |
 
 > [!NOTE]
-> RTL8720F is only available on the `master` branch of `ameba-rtos`. The
-> `ameba-rtos/release/*` branches carry RTL8721Dx, RTL8726E, RTL8720E,
-> RTL8713E, RTL8710E, RTL8730E and RTL8721F only. Check the supported-chip table
-> in the [ameba-rtos README](https://github.com/Ameba-AIoT/ameba-rtos) before
-> pinning a branch.
+> Matter version support depends on the Ameba-RTOS SDK. Each IC supports the Matter version in which it was first introduced and all subsequent versions.
+> For example, an IC introduced in Matter v1.5 supports v1.5 and above, while an IC introduced in v1.6.1 supports v1.6.1 and above.
 
-[supported]: https://img.shields.io/badge/supported-brightgreen
-[not-supported]: https://img.shields.io/badge/not%20supported-lightgrey
-[wip]: https://img.shields.io/badge/work%20in%20progress-blue
+> [supported]: https://img.shields.io/badge/supported-brightgreen
+> [not-supported]: https://img.shields.io/badge/not%20supported-lightgrey
+> [wip]: https://img.shields.io/badge/work%20in%20progress-blue
 
 ## Documentation
 
@@ -70,21 +67,24 @@ Feel free to explore our curated list of supported ICs below to find the best ma
 
 ## Release History
 
-**Matter v1.6 and v1.5** is associated with the following SDKs:
-- AmebaRTOS SDK: [ameba-rtos:release/v1.2](https://github.com/Ameba-AIoT/ameba-rtos/tree/release/v1.2)
+Each Matter release is supported by a fixed combination of the ameba-rtos SDK, the ameba-rtos-matter repository, and the connectedhomeip stack. Select the combination that matches your target Matter version. Mixing branches across different versions is not supported.
 
-| Matter Version | ameba-rtos branch | ameba-rtos-matter version | connectedhomeip version |
-|----------------|-------------------|---------------------------|-------------------------|
-| Matter v1.6    | release/v1.2      | ameba-rtos/release/v1.6   | v1.6-branch             |
-| Matter v1.5    | release/v1.2      | ameba-rtos/release/v1.5   | v1.5-branch             |
+Matter publishes multiple point releases within each release line, and each point release has its own connectedhomeip branch. It is recommended to always build against the latest point release in the target release line.
 
-**Matter v1.4 and v1.3** is associated with the following SDKs:
-- AmebaRTOS SDK: [ameba-rtos:release/v1.0+matter](https://github.com/Ameba-AIoT/ameba-rtos/tree/release/v1.0%2Bmatter)
+| Matter version | connectedhomeip branch | ameba-rtos-matter branch  |
+|----------------|------------------------|---------------------------|
+| v1.6.1         | v1.6.1-branch          | ameba-rtos/release/v1.6.1 |
+| v1.6           | v1.6-branch            | ameba-rtos/release/v1.6   |
+| v1.5           | v1.5-branch            | ameba-rtos/release/v1.5   |
+| v1.4.2         | v1.4.2-branch          | ameba-rtos/release/v1.4   |
+| v1.4           | v1.4-branch            | ameba-rtos/release/v1.4   |
+| v1.3           | v1.4-branch            | ameba-rtos/release/v1.3   |
 
-| Matter Version | ameba-rtos branch   | ameba-rtos-matter version | connectedhomeip version |
-|----------------|---------------------|---------------------------|-------------------------|
-| Matter v1.4    | release/v1.0+matter | ameba-rtos/release/v1.4   | v1.4-branch             |
-| Matter v1.3    | release/v1.0+matter | ameba-rtos/release/v1.3   | (SHA) 70d9a614          |
+> [!NOTE]
+> The build system varies by SDK generation. ameba-rtos v1.0 uses GNU Make, while v1.1 and later use CMake. Refer to [Building the Project](docs/matter_building_guide.md) for the build commands corresponding to each version.
+
+> [!NOTE]
+> Matter support for Ameba RTOS v1.0 and v1.1 is provided by Realtek. Please contact Realtek for further information and support. Starting from Ameba RTOS v1.2, Matter support is available in the public GitHub repository [Ameba-AIoT/ameba-rtos](https://github.com/Ameba-AIoT/ameba-rtos).
 
 ## Directory Structure Overview
 

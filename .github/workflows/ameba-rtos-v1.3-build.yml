@@ -1,4 +1,4 @@
-name: Build Ameba RTOS v1.3 + Matter v1.6 Docker Image
+name: Build Ameba RTOS v1.3 + Matter v1.6.1 Docker Image
 
 on:
   pull_request:

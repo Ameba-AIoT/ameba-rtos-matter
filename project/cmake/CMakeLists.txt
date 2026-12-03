@@ -121,7 +121,6 @@ endforeach()
 foreach(item IN LISTS c_GLOBAL_MCU_COMPILE_C_OPTIONS)
 	set(TARGET_COMPILE_FLAGS "${TARGET_COMPILE_FLAGS}\"${item}\",")
 endforeach()
-set(TARGET_COMPILE_FLAGS "${TARGET_COMPILE_FLAGS}\"-Wno-register\",")
 # INCLUDE_FLAGS
 set(TARGET_INCLUDE_FLAGS)
 foreach(item IN LISTS LIB_CHIP_CORE_INC_PATH)
@@ -137,6 +136,7 @@ set(TARGET_DEFINE_FLAGS "${TARGET_DEFINE_FLAGS}\"-Drtw_get_random_bytes=TRNG_get
 
 set(TARGET_CFLAGS_C  "${TARGET_COMPILE_FLAGS}${TARGET_DEFINE_FLAGS}${TARGET_INCLUDE_FLAGS}")
 set(TARGET_CFLAGS_CC "${TARGET_COMPILE_FLAGS}${TARGET_DEFINE_FLAGS}${TARGET_INCLUDE_FLAGS}")
+set(TARGET_CFLAGS_CC "${TARGET_CFLAGS_CC}\"-Wno-register\",")
 
 # RTL8720F's ameba_boot.h uses C11-only _Static_assert, but ameba.h includes it
 # unconditionally and CHIP's C++ sources pull in ameba.h. Map it to C++11's
