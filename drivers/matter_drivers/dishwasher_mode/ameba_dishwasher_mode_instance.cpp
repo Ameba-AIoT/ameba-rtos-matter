@@ -16,7 +16,6 @@
  *    See the License for the specific language governing permissions and
  *    limitations under the License.
  */
-
 #include <dishwasher_mode/ameba_dishwasher_mode_delegate.h>
 #include <dishwasher_mode/ameba_dishwasher_mode_instance.h>
 
@@ -26,9 +25,9 @@ using namespace chip::app::Clusters;
 using namespace chip::app::Clusters::DishwasherMode;
 using chip::Protocols::InteractionModel::Status;
 
-static ModeBase::Instance * gAmebaDishwasherModeInstance = nullptr;
+static ModeBase::Instance *gAmebaDishwasherModeInstance = nullptr;
 
-ModeBase::Instance * DishwasherMode::GetAmebaDishwasherModeInstance(void)
+ModeBase::Instance *DishwasherMode::GetAmebaDishwasherModeInstance(void)
 {
     return gAmebaDishwasherModeInstance;
 }
@@ -37,7 +36,7 @@ CHIP_ERROR DishwasherMode::AmebaDishwasherModeInstanceInit(EndpointId endpoint)
 {
     VerifyOrReturnError(gAmebaDishwasherModeInstance == nullptr, CHIP_ERROR_INTERNAL);
 
-    auto * delegate = GetAmebaDishwasherModeDelegate();
+    auto *delegate = GetAmebaDishwasherModeDelegate();
     VerifyOrReturnError(delegate != nullptr, CHIP_ERROR_INTERNAL);
 
     gAmebaDishwasherModeInstance = new ModeBase::Instance(delegate, endpoint, DishwasherMode::Id, 0x0);
@@ -50,34 +49,31 @@ CHIP_ERROR DishwasherMode::AmebaDishwasherModeInstanceInit(EndpointId endpoint)
 
 void DishwasherMode::AmebaDishwasherModeInstanceShutdown(void)
 {
-    if (gAmebaDishwasherModeInstance != nullptr)
-    {
+    if (gAmebaDishwasherModeInstance != nullptr) {
         gAmebaDishwasherModeInstance->Shutdown();
         delete gAmebaDishwasherModeInstance;
         gAmebaDishwasherModeInstance = nullptr;
     }
 }
 
-void emberAfDishwasherModeClusterInitCallback(chip::EndpointId endpointId)
+void MatterDishwasherModeClusterInitCallback(chip::EndpointId endpointId)
 {
     CHIP_ERROR ret = CHIP_NO_ERROR;
 
     ret = AmebaDishwasherModeDelegateInit(endpointId);
-    if (ret != CHIP_NO_ERROR)
-    {
+    if (ret != CHIP_NO_ERROR) {
         ChipLogProgress(Zcl, "AmebaDishwasherModeDelegateInit Failed");
         return;
     }
 
     ret = AmebaDishwasherModeInstanceInit(endpointId);
-    if (ret != CHIP_NO_ERROR)
-    {
+    if (ret != CHIP_NO_ERROR) {
         ChipLogProgress(Zcl, "AmebaDishwasherModeInstanceInit Failed");
         return;
     }
 }
 
-void emberAfDishwasherModeClusterShutdownCallback(chip::EndpointId endpointId)
+void MatterDishwasherModeClusterShutdownCallback(chip::EndpointId endpointId, MatterClusterShutdownType)
 {
     AmebaDishwasherModeInstanceShutdown();
     AmebaDishwasherModeDelegateShutdown();

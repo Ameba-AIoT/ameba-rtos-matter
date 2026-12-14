@@ -26,7 +26,8 @@
 #include <timer_api.h>
 
 #define HOUR_PER_MILLISECOND   (3600U * 1000U)
-#define US_OVERFLOW_MAX        (0xFFFFFFFFUL * 1000000ULL / configTICK_RATE_HZ)
+#define US_OVERFLOW_MAX \
+    ((1ULL << 32) * 1000000ULL / configTICK_RATE_HZ)
 
 static uint64_t s_current_us = 0;
 static uint32_t s_tick_overflow_count = 0;

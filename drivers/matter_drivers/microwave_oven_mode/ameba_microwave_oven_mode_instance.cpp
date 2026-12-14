@@ -16,7 +16,6 @@
  *    See the License for the specific language governing permissions and
  *    limitations under the License.
  */
-
 #include <microwave_oven_mode/ameba_microwave_oven_mode_delegate.h>
 #include <microwave_oven_mode/ameba_microwave_oven_mode_instance.h>
 
@@ -26,9 +25,9 @@ using namespace chip::app::Clusters;
 using namespace chip::app::Clusters::MicrowaveOvenMode;
 using chip::Protocols::InteractionModel::Status;
 
-static ModeBase::Instance * gAmebaMicrowaveOvenModeInstance = nullptr;
+static ModeBase::Instance *gAmebaMicrowaveOvenModeInstance = nullptr;
 
-ModeBase::Instance * MicrowaveOvenMode::GetAmebaMicrowaveOvenModeInstance(void)
+ModeBase::Instance *MicrowaveOvenMode::GetAmebaMicrowaveOvenModeInstance(void)
 {
     return gAmebaMicrowaveOvenModeInstance;
 }
@@ -37,9 +36,8 @@ CHIP_ERROR MicrowaveOvenMode::AmebaMicrowaveOvenModeInstanceInit(EndpointId endp
 {
     // Shall check if delegate has been initialized before.
     // As MicrowaveOvenControl is dependent on this cluster, it could have been initialized.
-    if (gAmebaMicrowaveOvenModeInstance == nullptr)
-    {
-        auto * delegate = GetAmebaMicrowaveOvenModeDelegate();
+    if (gAmebaMicrowaveOvenModeInstance == nullptr) {
+        auto *delegate = GetAmebaMicrowaveOvenModeDelegate();
         VerifyOrReturnError(delegate != nullptr, CHIP_ERROR_INTERNAL);
 
         gAmebaMicrowaveOvenModeInstance = new ModeBase::Instance(delegate, endpoint, MicrowaveOvenMode::Id, 0x0);
@@ -53,34 +51,31 @@ CHIP_ERROR MicrowaveOvenMode::AmebaMicrowaveOvenModeInstanceInit(EndpointId endp
 
 void MicrowaveOvenMode::AmebaMicrowaveOvenModeInstanceShutdown(void)
 {
-    if (gAmebaMicrowaveOvenModeInstance != nullptr)
-    {
+    if (gAmebaMicrowaveOvenModeInstance != nullptr) {
         gAmebaMicrowaveOvenModeInstance->Shutdown();
         delete gAmebaMicrowaveOvenModeInstance;
         gAmebaMicrowaveOvenModeInstance = nullptr;
     }
 }
 
-void emberAfMicrowaveOvenModeClusterInitCallback(chip::EndpointId endpointId)
+void MatterMicrowaveOvenModeClusterInitCallback(chip::EndpointId endpointId)
 {
     CHIP_ERROR ret = CHIP_NO_ERROR;
 
     ret = AmebaMicrowaveOvenModeDelegateInit(endpointId);
-    if (ret != CHIP_NO_ERROR)
-    {
+    if (ret != CHIP_NO_ERROR) {
         ChipLogProgress(Zcl, "AmebaMicrowaveOvenModeDelegateInit Failed");
         return;
     }
 
     ret = AmebaMicrowaveOvenModeInstanceInit(endpointId);
-    if (ret != CHIP_NO_ERROR)
-    {
+    if (ret != CHIP_NO_ERROR) {
         ChipLogProgress(Zcl, "AmebaMicrowaveOvenModeInstanceInit Failed");
         return;
     }
 }
 
-void emberAfMicrowaveOvenModeClusterShutdownCallback(chip::EndpointId endpointId)
+void MatterMicrowaveOvenModeClusterShutdownCallback(chip::EndpointId endpointId, MatterClusterShutdownType)
 {
     AmebaMicrowaveOvenModeInstanceShutdown();
     AmebaMicrowaveOvenModeDelegateShutdown();

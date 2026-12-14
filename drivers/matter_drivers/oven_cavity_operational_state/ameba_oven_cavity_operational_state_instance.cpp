@@ -16,18 +16,18 @@
  *    See the License for the specific language governing permissions and
  *    limitations under the License.
  */
-
 #include <oven_cavity_operational_state/ameba_oven_cavity_operational_state_delegate.h>
 #include <oven_cavity_operational_state/ameba_oven_cavity_operational_state_instance.h>
+#include <app/util/af-types.h>
 
 using namespace chip;
 using namespace chip::app;
 using namespace chip::app::Clusters;
 using namespace chip::app::Clusters::OvenCavityOperationalState;
 
-static OvenCavityOperationalState::Instance * gAmebaOvenCavityOperationalStateInstance = nullptr;
+static OvenCavityOperationalState::Instance *gAmebaOvenCavityOperationalStateInstance = nullptr;
 
-Instance * OvenCavityOperationalState::GetAmebaOvenCavityOperationalStateInstance(void)
+Instance *OvenCavityOperationalState::GetAmebaOvenCavityOperationalStateInstance(void)
 {
     return gAmebaOvenCavityOperationalStateInstance;
 }
@@ -36,7 +36,7 @@ CHIP_ERROR OvenCavityOperationalState::AmebaOvenCavityOperationalStateInstanceIn
 {
     VerifyOrReturnError(gAmebaOvenCavityOperationalStateInstance == nullptr, CHIP_ERROR_INTERNAL);
 
-    auto * delegate = GetAmebaOvenCavityOperationalStateDelegate();
+    auto *delegate = GetAmebaOvenCavityOperationalStateDelegate();
     VerifyOrReturnError(delegate != nullptr, CHIP_ERROR_INTERNAL);
 
     gAmebaOvenCavityOperationalStateInstance = new OvenCavityOperationalState::Instance(delegate, endpoint);
@@ -50,33 +50,30 @@ CHIP_ERROR OvenCavityOperationalState::AmebaOvenCavityOperationalStateInstanceIn
 
 void OvenCavityOperationalState::AmebaOvenCavityOperationalStateInstanceShutdown(void)
 {
-    if (gAmebaOvenCavityOperationalStateInstance != nullptr)
-    {
+    if (gAmebaOvenCavityOperationalStateInstance != nullptr) {
         delete gAmebaOvenCavityOperationalStateInstance;
         gAmebaOvenCavityOperationalStateInstance = nullptr;
     }
 }
 
-void emberAfOvenCavityOperationalStateClusterInitCallback(chip::EndpointId endpointId)
+void MatterOvenCavityOperationalStateClusterInitCallback(chip::EndpointId endpointId)
 {
     CHIP_ERROR ret = CHIP_NO_ERROR;
 
     ret = AmebaOvenCavityOperationalStateDelegateInit(endpointId);
-    if (ret != CHIP_NO_ERROR)
-    {
+    if (ret != CHIP_NO_ERROR) {
         ChipLogProgress(Zcl, "AmebaOvenCavityOperationalStateDelegateInit Failed");
         return;
     }
 
     ret = AmebaOvenCavityOperationalStateInstanceInit(endpointId);
-    if (ret != CHIP_NO_ERROR)
-    {
+    if (ret != CHIP_NO_ERROR) {
         ChipLogProgress(Zcl, "AmebaOvenCavityOperationalStateInstanceInit Failed");
         return;
     }
 }
 
-void emberAfOvenCavityOperationalStateClusterShutdownCallback(chip::EndpointId endpointId)
+void MatterOvenCavityOperationalStateClusterShutdownCallback(chip::EndpointId endpointId, MatterClusterShutdownType)
 {
     AmebaOvenCavityOperationalStateInstanceShutdown();
     AmebaOvenCavityOperationalStateDelegateShutdown();

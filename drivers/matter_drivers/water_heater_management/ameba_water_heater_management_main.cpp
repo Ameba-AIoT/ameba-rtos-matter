@@ -295,3 +295,6 @@ EndpointId GetIdentifyEndpointId()
 {
     return GetEnergyDeviceEndpointId();
 }
+
+void MatterWaterHeaterModeClusterInitCallback(chip::EndpointId endpointId) {}
+void MatterWaterHeaterModeClusterShutdownCallback(chip::EndpointId endpointId, MatterClusterShutdownType) {}

@@ -16,7 +16,6 @@
  *    See the License for the specific language governing permissions and
  *    limitations under the License.
  */
-
 #include <laundry_washer_mode/ameba_laundry_washer_mode_delegate.h>
 #include <laundry_washer_mode/ameba_laundry_washer_mode_instance.h>
 
@@ -26,9 +25,9 @@ using namespace chip::app::Clusters;
 using namespace chip::app::Clusters::LaundryWasherMode;
 using chip::Protocols::InteractionModel::Status;
 
-static ModeBase::Instance * gAmebaLaundryWasherModeInstance = nullptr;
+static ModeBase::Instance *gAmebaLaundryWasherModeInstance = nullptr;
 
-ModeBase::Instance * LaundryWasherMode::GetAmebaLaundryWasherModeInstance(void)
+ModeBase::Instance *LaundryWasherMode::GetAmebaLaundryWasherModeInstance(void)
 {
     return gAmebaLaundryWasherModeInstance;
 }
@@ -37,7 +36,7 @@ CHIP_ERROR LaundryWasherMode::AmebaLaundryWasherModeInstanceInit(EndpointId endp
 {
     VerifyOrReturnError(gAmebaLaundryWasherModeInstance == nullptr, CHIP_ERROR_INTERNAL);
 
-    auto * delegate = GetAmebaLaundryWasherModeDelegate();
+    auto *delegate = GetAmebaLaundryWasherModeDelegate();
     VerifyOrReturnError(delegate != nullptr, CHIP_ERROR_INTERNAL);
 
     gAmebaLaundryWasherModeInstance = new ModeBase::Instance(delegate, endpoint, LaundryWasherMode::Id, 0x0);
@@ -50,34 +49,31 @@ CHIP_ERROR LaundryWasherMode::AmebaLaundryWasherModeInstanceInit(EndpointId endp
 
 void LaundryWasherMode::AmebaLaundryWasherModeInstanceShutdown(void)
 {
-    if (gAmebaLaundryWasherModeInstance != nullptr)
-    {
+    if (gAmebaLaundryWasherModeInstance != nullptr) {
         gAmebaLaundryWasherModeInstance->Shutdown();
         delete gAmebaLaundryWasherModeInstance;
         gAmebaLaundryWasherModeInstance = nullptr;
     }
 }
 
-void emberAfLaundryWasherModeClusterInitCallback(chip::EndpointId endpointId)
+void MatterLaundryWasherModeClusterInitCallback(chip::EndpointId endpointId)
 {
     CHIP_ERROR ret = CHIP_NO_ERROR;
 
     ret = AmebaLaundryWasherModeDelegateInit(endpointId);
-    if (ret != CHIP_NO_ERROR)
-    {
+    if (ret != CHIP_NO_ERROR) {
         ChipLogProgress(Zcl, "AmebaLaundryWasherModeDelegateInit Failed");
         return;
     }
 
     ret = AmebaLaundryWasherModeInstanceInit(endpointId);
-    if (ret != CHIP_NO_ERROR)
-    {
+    if (ret != CHIP_NO_ERROR) {
         ChipLogProgress(Zcl, "AmebaLaundryWasherModeInstanceInit Failed");
         return;
     }
 }
 
-void emberAfLaundryWasherModeClusterShutdownCallback(chip::EndpointId endpointId)
+void MatterLaundryWasherModeClusterShutdownCallback(chip::EndpointId endpointId, MatterClusterShutdownType)
 {
     AmebaLaundryWasherModeInstanceShutdown();
     AmebaLaundryWasherModeDelegateShutdown();

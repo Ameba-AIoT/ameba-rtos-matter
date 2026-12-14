@@ -16,7 +16,6 @@
  *    See the License for the specific language governing permissions and
  *    limitations under the License.
  */
-
 #include <oven_mode/ameba_oven_mode_delegate.h>
 #include <oven_mode/ameba_oven_mode_instance.h>
 
@@ -26,9 +25,9 @@ using namespace chip::app::Clusters;
 using namespace chip::app::Clusters::OvenMode;
 using chip::Protocols::InteractionModel::Status;
 
-static ModeBase::Instance * gAmebaOvenModeInstance     = nullptr;
+static ModeBase::Instance *gAmebaOvenModeInstance     = nullptr;
 
-ModeBase::Instance * OvenMode::GetAmebaOvenModeInstance(void)
+ModeBase::Instance *OvenMode::GetAmebaOvenModeInstance(void)
 {
     return gAmebaOvenModeInstance;
 }
@@ -37,7 +36,7 @@ CHIP_ERROR OvenMode::AmebaOvenModeInstanceInit(EndpointId endpoint)
 {
     VerifyOrReturnError(gAmebaOvenModeInstance == nullptr, CHIP_ERROR_INTERNAL);
 
-    auto * delegate = GetAmebaOvenModeDelegate();
+    auto *delegate = GetAmebaOvenModeDelegate();
     VerifyOrReturnError(delegate != nullptr, CHIP_ERROR_INTERNAL);
 
     gAmebaOvenModeInstance = new ModeBase::Instance(delegate, endpoint, OvenMode::Id, 0x0);
@@ -50,34 +49,31 @@ CHIP_ERROR OvenMode::AmebaOvenModeInstanceInit(EndpointId endpoint)
 
 void OvenMode::AmebaOvenModeInstanceShutdown(void)
 {
-    if (gAmebaOvenModeInstance != nullptr)
-    {
+    if (gAmebaOvenModeInstance != nullptr) {
         gAmebaOvenModeInstance->Shutdown();
         delete gAmebaOvenModeInstance;
         gAmebaOvenModeInstance = nullptr;
     }
 }
 
-void emberAfOvenModeClusterInitCallback(chip::EndpointId endpointId)
+void MatterOvenModeClusterInitCallback(chip::EndpointId endpointId)
 {
     CHIP_ERROR ret = CHIP_NO_ERROR;
 
     ret = AmebaOvenModeDelegateInit(endpointId);
-    if (ret != CHIP_NO_ERROR)
-    {
+    if (ret != CHIP_NO_ERROR) {
         ChipLogProgress(Zcl, "AmebaOvenModeDelegateInit Failed");
         return;
     }
 
     ret = AmebaOvenModeInstanceInit(endpointId);
-    if (ret != CHIP_NO_ERROR)
-    {
+    if (ret != CHIP_NO_ERROR) {
         ChipLogProgress(Zcl, "AmebaOvenModeInstanceInit Failed");
         return;
     }
 }
 
-void emberAfOvenModeClusterShutdownCallback(chip::EndpointId endpointId)
+void MatterOvenModeClusterShutdownCallback(chip::EndpointId endpointId, MatterClusterShutdownType)
 {
     AmebaOvenModeInstanceShutdown();
     AmebaOvenModeDelegateShutdown();
