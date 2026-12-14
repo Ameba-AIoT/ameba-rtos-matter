@@ -16,18 +16,18 @@
  *    See the License for the specific language governing permissions and
  *    limitations under the License.
  */
-
 #include <rvc_operational_state/ameba_rvc_operational_state_delegate.h>
 #include <rvc_operational_state/ameba_rvc_operational_state_instance.h>
+#include <app/util/af-types.h>
 
 using namespace chip;
 using namespace chip::app;
 using namespace chip::app::Clusters;
 using namespace chip::app::Clusters::RvcOperationalState;
 
-static RvcOperationalState::Instance * gAmebaRvcOperationalStateInstance = nullptr;
+static RvcOperationalState::Instance *gAmebaRvcOperationalStateInstance = nullptr;
 
-Instance * RvcOperationalState::GetAmebaRvcOperationalStateInstance(void)
+Instance *RvcOperationalState::GetAmebaRvcOperationalStateInstance(void)
 {
     return gAmebaRvcOperationalStateInstance;
 }
@@ -36,7 +36,7 @@ CHIP_ERROR RvcOperationalState::AmebaRvcOperationalStateInstanceInit(EndpointId 
 {
     VerifyOrReturnError(gAmebaRvcOperationalStateInstance == nullptr, CHIP_ERROR_INTERNAL);
 
-    auto * delegate = GetAmebaRvcOperationalStateDelegate();
+    auto *delegate = GetAmebaRvcOperationalStateDelegate();
     VerifyOrReturnError(delegate != nullptr, CHIP_ERROR_INTERNAL);
 
     gAmebaRvcOperationalStateInstance = new RvcOperationalState::Instance(delegate, endpoint);
@@ -50,33 +50,30 @@ CHIP_ERROR RvcOperationalState::AmebaRvcOperationalStateInstanceInit(EndpointId 
 
 void RvcOperationalState::AmebaRvcOperationalStateInstanceShutdown(void)
 {
-    if (gAmebaRvcOperationalStateInstance != nullptr)
-    {
+    if (gAmebaRvcOperationalStateInstance != nullptr) {
         delete gAmebaRvcOperationalStateInstance;
         gAmebaRvcOperationalStateInstance = nullptr;
     }
 }
 
-void emberAfRvcOperationalStateClusterInitCallback(chip::EndpointId endpointId)
+void MatterRvcOperationalStateClusterInitCallback(chip::EndpointId endpointId)
 {
     CHIP_ERROR ret = CHIP_NO_ERROR;
 
     ret = AmebaRvcOperationalStateDelegateInit(endpointId);
-    if (ret != CHIP_NO_ERROR)
-    {
+    if (ret != CHIP_NO_ERROR) {
         ChipLogProgress(Zcl, "AmebaRvcOperationalStateDelegateInit Failed");
         return;
     }
 
     ret = AmebaRvcOperationalStateInstanceInit(endpointId);
-    if (ret != CHIP_NO_ERROR)
-    {
+    if (ret != CHIP_NO_ERROR) {
         ChipLogProgress(Zcl, "AmebaRvcOperationalStateInstanceInit Failed");
         return;
     }
 }
 
-void emberAfRvcOperationalStateClusterShutdownCallback(chip::EndpointId endpointId)
+void MatterRvcOperationalStateClusterShutdownCallback(chip::EndpointId endpointId, MatterClusterShutdownType)
 {
     AmebaRvcOperationalStateInstanceShutdown();
     AmebaRvcOperationalStateDelegateShutdown();

@@ -16,7 +16,6 @@
  *    See the License for the specific language governing permissions and
  *    limitations under the License.
  */
-
 #include <rvc_clean_mode/ameba_rvc_clean_mode_delegate.h>
 #include <rvc_clean_mode/ameba_rvc_clean_mode_instance.h>
 
@@ -26,9 +25,9 @@ using namespace chip::app::Clusters;
 using namespace chip::app::Clusters::RvcCleanMode;
 using chip::Protocols::InteractionModel::Status;
 
-static ModeBase::Instance * gAmebaRvcCleanModeInstance     = nullptr;
+static ModeBase::Instance *gAmebaRvcCleanModeInstance     = nullptr;
 
-ModeBase::Instance * RvcCleanMode::GetAmebaRvcCleanModeInstance(void)
+ModeBase::Instance *RvcCleanMode::GetAmebaRvcCleanModeInstance(void)
 {
     return gAmebaRvcCleanModeInstance;
 }
@@ -37,7 +36,7 @@ CHIP_ERROR RvcCleanMode::AmebaRvcCleanModeInstanceInit(EndpointId endpoint)
 {
     VerifyOrReturnError(gAmebaRvcCleanModeInstance == nullptr, CHIP_ERROR_INTERNAL);
 
-    auto * delegate = GetAmebaRvcCleanModeDelegate();
+    auto *delegate = GetAmebaRvcCleanModeDelegate();
     VerifyOrReturnError(delegate != nullptr, CHIP_ERROR_INTERNAL);
 
     gAmebaRvcCleanModeInstance = new ModeBase::Instance(delegate, endpoint, RvcCleanMode::Id, 0x0);
@@ -50,34 +49,31 @@ CHIP_ERROR RvcCleanMode::AmebaRvcCleanModeInstanceInit(EndpointId endpoint)
 
 void RvcCleanMode::AmebaRvcCleanModeInstanceShutdown(void)
 {
-    if (gAmebaRvcCleanModeInstance != nullptr)
-    {
+    if (gAmebaRvcCleanModeInstance != nullptr) {
         gAmebaRvcCleanModeInstance->Shutdown();
         delete gAmebaRvcCleanModeInstance;
         gAmebaRvcCleanModeInstance = nullptr;
     }
 }
 
-void emberAfRvcCleanModeClusterInitCallback(chip::EndpointId endpointId)
+void MatterRvcCleanModeClusterInitCallback(chip::EndpointId endpointId)
 {
     CHIP_ERROR ret = CHIP_NO_ERROR;
 
     ret = AmebaRvcCleanModeDelegateInit(endpointId);
-    if (ret != CHIP_NO_ERROR)
-    {
+    if (ret != CHIP_NO_ERROR) {
         ChipLogProgress(Zcl, "AmebaRvcCleanModeDelegateInit Failed");
         return;
     }
 
     ret = AmebaRvcCleanModeInstanceInit(endpointId);
-    if (ret != CHIP_NO_ERROR)
-    {
+    if (ret != CHIP_NO_ERROR) {
         ChipLogProgress(Zcl, "AmebaRvcCleanModeInstanceInit Failed");
         return;
     }
 }
 
-void emberAfRvcCleanModeClusterShutdownCallback(chip::EndpointId endpointId)
+void MatterRvcCleanModeClusterShutdownCallback(chip::EndpointId endpointId, MatterClusterShutdownType)
 {
     AmebaRvcCleanModeInstanceShutdown();
     AmebaRvcCleanModeDelegateShutdown();

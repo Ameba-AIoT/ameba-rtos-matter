@@ -16,7 +16,6 @@
  *    See the License for the specific language governing permissions and
  *    limitations under the License.
  */
-
 #include <rvc_run_mode/ameba_rvc_run_mode_delegate.h>
 #include <rvc_run_mode/ameba_rvc_run_mode_instance.h>
 
@@ -26,9 +25,9 @@ using namespace chip::app::Clusters;
 using namespace chip::app::Clusters::RvcRunMode;
 using chip::Protocols::InteractionModel::Status;
 
-static ModeBase::Instance * gAmebaRvcRunModeInstance     = nullptr;
+static ModeBase::Instance *gAmebaRvcRunModeInstance     = nullptr;
 
-ModeBase::Instance * RvcRunMode::GetAmebaRvcRunModeInstance(void)
+ModeBase::Instance *RvcRunMode::GetAmebaRvcRunModeInstance(void)
 {
     return gAmebaRvcRunModeInstance;
 }
@@ -37,7 +36,7 @@ CHIP_ERROR RvcRunMode::AmebaRvcRunModeInstanceInit(EndpointId endpoint)
 {
     VerifyOrReturnError(gAmebaRvcRunModeInstance == nullptr, CHIP_ERROR_INTERNAL);
 
-    auto * delegate = GetAmebaRvcRunModeDelegate();
+    auto *delegate = GetAmebaRvcRunModeDelegate();
     VerifyOrReturnError(delegate != nullptr, CHIP_ERROR_INTERNAL);
 
     gAmebaRvcRunModeInstance = new ModeBase::Instance(delegate, endpoint, RvcRunMode::Id, 0x0);
@@ -50,34 +49,31 @@ CHIP_ERROR RvcRunMode::AmebaRvcRunModeInstanceInit(EndpointId endpoint)
 
 void RvcRunMode::AmebaRvcRunModeInstanceShutdown(void)
 {
-    if (gAmebaRvcRunModeInstance != nullptr)
-    {
+    if (gAmebaRvcRunModeInstance != nullptr) {
         gAmebaRvcRunModeInstance->Shutdown();
         delete gAmebaRvcRunModeInstance;
         gAmebaRvcRunModeInstance = nullptr;
     }
 }
 
-void emberAfRvcRunModeClusterInitCallback(chip::EndpointId endpointId)
+void MatterRvcRunModeClusterInitCallback(chip::EndpointId endpointId)
 {
     CHIP_ERROR ret = CHIP_NO_ERROR;
 
     ret = AmebaRvcRunModeDelegateInit(endpointId);
-    if (ret != CHIP_NO_ERROR)
-    {
+    if (ret != CHIP_NO_ERROR) {
         ChipLogProgress(Zcl, "AmebaRvcRunModeDelegateInit Failed");
         return;
     }
 
     ret = AmebaRvcRunModeInstanceInit(endpointId);
-    if (ret != CHIP_NO_ERROR)
-    {
+    if (ret != CHIP_NO_ERROR) {
         ChipLogProgress(Zcl, "AmebaRvcRunModeInstanceInit Failed");
         return;
     }
 }
 
-void emberAfRvcRunModeClusterShutdownCallback(chip::EndpointId endpointId)
+void MatterRvcRunModeClusterShutdownCallback(chip::EndpointId endpointId, MatterClusterShutdownType)
 {
     AmebaRvcRunModeInstanceShutdown();
     AmebaRvcRunModeDelegateShutdown();

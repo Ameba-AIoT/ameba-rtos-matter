@@ -16,27 +16,26 @@
  *    See the License for the specific language governing permissions and
  *    limitations under the License.
  */
-
 #include <operational_state/ameba_operational_state_delegate.h>
 #include <operational_state/ameba_operational_state_instance.h>
+#include <app/util/af-types.h>
 
 using namespace chip;
 using namespace chip::app;
 using namespace chip::app::Clusters;
 using namespace chip::app::Clusters::OperationalState;
 
-static OperationalState::Instance * gAmebaOperationalStateInstance = nullptr;
+static OperationalState::Instance *gAmebaOperationalStateInstance = nullptr;
 
-Instance * OperationalState::GetAmebaOperationalStateInstance(void)
+Instance *OperationalState::GetAmebaOperationalStateInstance(void)
 {
     return gAmebaOperationalStateInstance;
 }
 
 CHIP_ERROR OperationalState::AmebaOperationalStateInstanceInit(EndpointId endpoint)
 {
-    if (gAmebaOperationalStateInstance == nullptr)
-    {
-        auto * delegate = GetAmebaOperationalStateDelegate();
+    if (gAmebaOperationalStateInstance == nullptr) {
+        auto *delegate = GetAmebaOperationalStateDelegate();
         VerifyOrReturnError(delegate != nullptr, CHIP_ERROR_INTERNAL);
 
         gAmebaOperationalStateInstance = new OperationalState::Instance(delegate, endpoint);
@@ -51,33 +50,30 @@ CHIP_ERROR OperationalState::AmebaOperationalStateInstanceInit(EndpointId endpoi
 
 void OperationalState::AmebaOperationalStateInstanceShutdown(void)
 {
-    if (gAmebaOperationalStateInstance != nullptr)
-    {
+    if (gAmebaOperationalStateInstance != nullptr) {
         delete gAmebaOperationalStateInstance;
         gAmebaOperationalStateInstance = nullptr;
     }
 }
 
-void emberAfOperationalStateClusterInitCallback(chip::EndpointId endpointId)
+void MatterOperationalStateClusterInitCallback(chip::EndpointId endpointId)
 {
     CHIP_ERROR ret = CHIP_NO_ERROR;
 
     ret = AmebaOperationalStateDelegateInit(endpointId);
-    if (ret != CHIP_NO_ERROR)
-    {
+    if (ret != CHIP_NO_ERROR) {
         ChipLogProgress(Zcl, "AmebaOperationalStateDelegateInit Failed");
         return;
     }
 
     ret = AmebaOperationalStateInstanceInit(endpointId);
-    if (ret != CHIP_NO_ERROR)
-    {
+    if (ret != CHIP_NO_ERROR) {
         ChipLogProgress(Zcl, "AmebaOperationalStateInstanceInit Failed");
         return;
     }
 }
 
-void emberAfOperationalStateClusterShutdownCallback(chip::EndpointId endpointId)
+void MatterOperationalStateClusterShutdownCallback(chip::EndpointId endpointId, MatterClusterShutdownType)
 {
     AmebaOperationalStateDelegateShutdown();
     AmebaOperationalStateInstanceShutdown();

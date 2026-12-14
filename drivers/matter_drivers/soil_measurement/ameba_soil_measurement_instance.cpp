@@ -16,7 +16,6 @@
  *    See the License for the specific language governing permissions and
  *    limitations under the License.
  */
-
 #include <data-model-providers/codegen/CodegenDataModelProvider.h>
 #include <soil_measurement/ameba_soil_measurement_instance.h>
 
@@ -35,14 +34,14 @@ static const Globals::Structs::MeasurementAccuracyStruct::Type kDefaultSoilMoist
     .minMeasuredValue = 0,
     .maxMeasuredValue = 100,
     .accuracyRanges   = DataModel::List<const Globals::Structs::MeasurementAccuracyRangeStruct::Type>(
-        kDefaultSoilMoistureMeasurementLimitsAccuracyRange)
+                    kDefaultSoilMoistureMeasurementLimitsAccuracyRange)
 };
 
 namespace {
 LazyRegisteredServerCluster<SoilMeasurementCluster> gAmebaSoilMeasurementInstance;
 } // namespace
 
-LazyRegisteredServerCluster<SoilMeasurementCluster> * SoilMeasurement::GetAmebaSoilMeasurementInstance(void)
+LazyRegisteredServerCluster<SoilMeasurementCluster> *SoilMeasurement::GetAmebaSoilMeasurementInstance(void)
 {
     return &gAmebaSoilMeasurementInstance;
 }
@@ -52,8 +51,7 @@ CHIP_ERROR SoilMeasurement::AmebaSoilMeasurementInstanceInit(EndpointId endpoint
     gAmebaSoilMeasurementInstance.Create(endpoint, kDefaultSoilMoistureMeasurementLimits);
 
     CHIP_ERROR err = CodegenDataModelProvider::Instance().Registry().Register(gAmebaSoilMeasurementInstance.Registration());
-    if (err != CHIP_NO_ERROR)
-    {
+    if (err != CHIP_NO_ERROR) {
         ChipLogError(AppServer, "SoilMeasurement cluster error registration");
     }
 
@@ -65,27 +63,25 @@ CHIP_ERROR SoilMeasurement::AmebaSoilMeasurementInstanceInit(EndpointId endpoint
 void SoilMeasurement::AmebaSoilMeasuremntShutdown(void)
 {
     CHIP_ERROR err = CodegenDataModelProvider::Instance().Registry().Unregister(&gAmebaSoilMeasurementInstance.Cluster());
-    if (err != CHIP_NO_ERROR)
-    {
+    if (err != CHIP_NO_ERROR) {
         ChipLogError(AppServer, "SoilMeasurement unregister error");
     }
 
     gAmebaSoilMeasurementInstance.Destroy();
 }
 
-void emberAfSoilMeasurementClusterInitCallback(EndpointId endpointId)
+void MatterSoilMeasurementClusterInitCallback(EndpointId endpointId)
 {
     CHIP_ERROR ret = CHIP_NO_ERROR;
 
     ret = AmebaSoilMeasurementInstanceInit(endpointId);
-    if (ret != CHIP_NO_ERROR)
-    {
+    if (ret != CHIP_NO_ERROR) {
         ChipLogProgress(Zcl, "AmebaSoilMeasurementInstanceInit Failed");
         return;
     }
 }
 
-void emberAfSoilMeasurementClusterShutdownCallback(EndpointId endpointId)
+void MatterSoilMeasurementClusterShutdownCallback(chip::EndpointId endpointId, MatterClusterShutdownType)
 {
     AmebaSoilMeasuremntShutdown();
 }
