@@ -35,7 +35,7 @@ Feel free to explore our curated list of supported ICs below to find the best ma
 | RTL8710E  |![alt text][supported]      | ameba-rtos/release/* |
 | RTL8730E  |![alt text][supported]      | ameba-rtos/release/* |
 | RTL8721F  |![alt text][supported]      | ameba-rtos/release/* |
-| RTL8720F  |![alt text][supported]      | ameba-rtos/master    |
+| RTL8721F  |![alt text][supported]      | ameba-rtos/release/* |
 
 > [!NOTE]
 > RTL8720F is only available on the `master` branch of `ameba-rtos`. The
