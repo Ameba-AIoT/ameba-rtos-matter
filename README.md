@@ -27,6 +27,11 @@ Feel free to explore our curated list of supported ICs below to find the best ma
 | RTL8710E  |![alt text][supported]      | ameba-rtos/release/* |
 | RTL8730E  |![alt text][supported]      | ameba-rtos/release/* |
 | RTL8721F  |![alt text][supported]      | ameba-rtos/release/* |
+| RTL8720F  |![alt text][supported]      | ameba-rtos/release/* |
+
+> [!NOTE]
+> If you are using one of the newer ICs on the **`ameba-rtos/release/*`** branches (RTL8721Dx, RTL8720E, RTL8710E, RTL8713E, RTL8726E, RTL8730E, RTL8721F, RTL8720F), please also check the online documentation for environment setup, building, OTA and certification guides:
+> **https://aiot.realmcu.com/en/latest/matter/index.html**
 
 [supported]: https://img.shields.io/badge/supported-brightgreen
 [not-supported]: https://img.shields.io/badge/not%20supported-lightgrey
@@ -65,6 +70,8 @@ Learn how to integrate Realtek's Matter solution with the Ameba RTOS platform. E
 Please read the [Important Notice](docs/matter_important_notice.md) for important updates and announcements.
 
 ## Documentation
+
+> Using a newer IC (RTL8721Dx, RTL8720E, RTL8710E, RTL8713E, RTL8726E, RTL8730E, RTL8721F, RTL8720F)? See the [online documentation](https://aiot.realmcu.com/en/latest/matter/index.html).
 
 1. [General Guide](docs/matter_general_guide.md) - A comprehensive overview of Matter integration and usage.
 
