@@ -52,6 +52,9 @@ using chip::Protocols::InteractionModel::Status;
 #elif defined(CONFIG_AMEBAGREEN2)
 #define GPIO_LED_PIN       PA_6
 #define GPIO_IRQ_LEVEL_PIN PA_26
+#elif defined(CONFIG_RTL8720F)
+#define GPIO_LED_PIN       PA_21
+#define GPIO_IRQ_LEVEL_PIN PA_24
 #endif
 
 MatterRefrigerator refrigerator;

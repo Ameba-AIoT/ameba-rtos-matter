@@ -2,7 +2,7 @@
  *    This module is a confidential and proprietary property of RealTek and
  *    possession or use of this module requires written permission of RealTek.
  *
- *    Copyright(c) 2024, Realtek Semiconductor Corporation. All rights reserved.
+ *    Copyright(c) 2025, Realtek Semiconductor Corporation. All rights reserved.
  *
  *    Licensed under the Apache License, Version 2.0 (the "License");
  *    you may not use this file except in compliance with the License.
@@ -16,6 +16,7 @@
  *    See the License for the specific language governing permissions and
  *    limitations under the License.
  */
+#include <app/util/af-types.h>
 #include <device_energy_management/ameba_device_energy_management_mode.h>
 
 #include <app-common/zap-generated/attributes/Accessors.h>
@@ -89,7 +90,7 @@ void DeviceEnergyManagementMode::Shutdown()
     gDeviceEnergyManagementModeDelegate.reset();
 }
 
-void emberAfDeviceEnergyManagementModeClusterInitCallback(chip::EndpointId endpointId)
+void MatterDeviceEnergyManagementModeClusterInitCallback(chip::EndpointId endpointId)
 {
     VerifyOrDie(!gDeviceEnergyManagementModeDelegate && !gDeviceEnergyManagementModeInstance);
     gDeviceEnergyManagementModeDelegate = std::make_unique<DeviceEnergyManagementMode::DeviceEnergyManagementModeDelegate>();
@@ -98,7 +99,7 @@ void emberAfDeviceEnergyManagementModeClusterInitCallback(chip::EndpointId endpo
     TEMPORARY_RETURN_IGNORED gDeviceEnergyManagementModeInstance->Init();
 }
 
-void emberAfDeviceEnergyManagementModeClusterShutdownCallback(chip::EndpointId endpointId)
+void MatterDeviceEnergyManagementModeClusterShutdownCallback(chip::EndpointId endpointId, MatterClusterShutdownType shutdownType)
 {
     if (gDeviceEnergyManagementModeInstance) {
         gDeviceEnergyManagementModeInstance->Shutdown();

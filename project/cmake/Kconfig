@@ -131,5 +131,107 @@ menu "Matter Config"
             int
             default 14336
             depends on MATTER_SECURE_EN
+
+        config MATTER_OPTIMIZATION
+            bool "Enable Matter memory optimization"
+            default y
+            help
+              Reduce the Matter memory footprint by overriding the
+              connectedhomeip defaults for event logging buffers, timer
+              pool, Interaction Model handler pools, group peer table and
+              the platform event queue with the tuned values below.
+              Disable to build with the unmodified connectedhomeip defaults
+              (the options below are hidden and no override is applied).
+
+        if MATTER_OPTIMIZATION
+            config MATTER_EVENT_LOGGING_CRIT_BUFFER_SIZE
+                int "Event logging critical ring buffer size"
+                default 256
+                help
+                  CHIP_DEVICE_CONFIG_EVENT_LOGGING_CRIT_BUFFER_SIZE.
+                  Default in CHIPDeviceConfig.h is 1024.
+
+            config MATTER_EVENT_LOGGING_INFO_BUFFER_SIZE
+                int "Event logging info ring buffer size"
+                default 256
+                help
+                  CHIP_DEVICE_CONFIG_EVENT_LOGGING_INFO_BUFFER_SIZE.
+                  Default in CHIPDeviceConfig.h is 512.
+
+            config MATTER_EVENT_LOGGING_DEBUG_BUFFER_SIZE
+                int "Event logging debug ring buffer size"
+                default 128
+                help
+                  CHIP_DEVICE_CONFIG_EVENT_LOGGING_DEBUG_BUFFER_SIZE.
+                  Default in CHIPDeviceConfig.h is 512.
+
+            config MATTER_SYSTEM_NUM_TIMERS
+                int "CHIP system timer pool size"
+                default 24
+                help
+                  CHIP_SYSTEM_CONFIG_NUM_TIMERS.
+                  Default is 32; 24 matches other constrained platforms.
+
+            config MATTER_IM_MAX_NUM_COMMAND_HANDLER
+                int "Interaction Model max command handlers"
+                default 2
+                help
+                  CHIP_IM_MAX_NUM_COMMAND_HANDLER.
+                  Default is 4; spec minimum is 1. Smaller pools reduce
+                  InteractionModelEngine SRAM usage.
+
+            config MATTER_IM_MAX_NUM_WRITE_HANDLER
+                int "Interaction Model max write handlers"
+                default 2
+                help
+                  CHIP_IM_MAX_NUM_WRITE_HANDLER.
+                  Default is 4; spec minimum is 1.
+
+            config MATTER_IM_MAX_NUM_TIMED_HANDLER
+                int "Interaction Model max timed handlers"
+                default 4
+                help
+                  CHIP_IM_MAX_NUM_TIMED_HANDLER.
+                  Default is 8.
+
+            config MATTER_MAX_GROUP_DATA_PEERS
+                int "Per-fabric max group data peers"
+                default 4
+                help
+                  CHIP_CONFIG_MAX_GROUP_DATA_PEERS.
+                  Size of the per-fabric LRU table for received
+                  group-message peer counters; entries are evicted LRU
+                  when full. Default is 15.
+
+            config MATTER_MAX_EVENT_QUEUE_SIZE
+                int "CHIP platform event queue size"
+                default 16
+                help
+                  CHIP_DEVICE_CONFIG_MAX_EVENT_QUEUE_SIZE.
+                  Default is 100 entries.
+        endif
+
+        config MATTER_EVENT_STRING_SIZE
+            int "Matter AppEvent value string buffer size"
+            default 32 if MATTER_OPTIMIZATION
+            default 256
+            help
+              Size of the _str buffer in AppEvent.value, used to carry
+              string/bytes attribute values through the uplink/downlink
+              event queues.
+
+        config MATTER_EVENT_QUEUE_LEN
+            int "Matter uplink/downlink event queue length"
+            default 4 if MATTER_OPTIMIZATION
+            default 10
+            help
+              Depth of the uplink and downlink AppEvent queues.
+
+        config MATTER_EVENT_TASK_STACK_WORDS
+            int "Matter uplink/downlink task stack size (words)"
+            default 512 if MATTER_OPTIMIZATION
+            default 1024
+            help
+              Stack size (in words) for the uplink and downlink event tasks.
     endif
 endmenu

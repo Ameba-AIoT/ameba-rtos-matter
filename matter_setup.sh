@@ -10,30 +10,36 @@ PATH_TO_AMEBA_RTOS_MATTER_SCRIPTS="$PATH_TO_AMEBA_RTOS_MATTER/tools/scripts"
 
 cd $1
 PATH_TO_AMEBA_RTOS="$PWD"
-PATH_TO_AMEBA_RTOS_BRANCH=$(git -C "$PATH_TO_AMEBA_RTOS" branch --show-current)
+AMEBA_RTOS_VERSION_HEADER="$PATH_TO_AMEBA_RTOS/component/soc/common/include/ameba_rtos_version.h"
 
-echo "Detected Ameba RTOS branch: $CTX_RTOS_BRANCH"
+if [ ! -f "$AMEBA_RTOS_VERSION_HEADER" ]; then
+    echo "[ERROR] Ameba RTOS version header not found: $AMEBA_RTOS_VERSION_HEADER"
+    return 1
+fi
 
-case "$CTX_RTOS_BRANCH" in
-    master)
-        AMEBARTOS_VERSION="MASTER"
-        ;;
-    release/v1.3)
-        AMEBARTOS_VERSION="AMEBARTOS_V1_3"
-        ;;
-    release/v1.2)
-        AMEBARTOS_VERSION="AMEBARTOS_V1_2"
-        ;;
-    release/v1.1)
-        AMEBARTOS_VERSION="AMEBARTOS_V1_1"
+AMEBA_RTOS_VERSION_MAJOR=$(awk '/^#define[[:space:]]+AMEBA_RTOS_VERSION_MAJOR[[:space:]]+[0-9]+/ {print $3; exit}' "$AMEBA_RTOS_VERSION_HEADER")
+AMEBA_RTOS_VERSION_MINOR=$(awk '/^#define[[:space:]]+AMEBA_RTOS_VERSION_MINOR[[:space:]]+[0-9]+/ {print $3; exit}' "$AMEBA_RTOS_VERSION_HEADER")
+AMEBA_RTOS_VERSION_PATCH=$(awk '/^#define[[:space:]]+AMEBA_RTOS_VERSION_PATCH[[:space:]]+[0-9]+/ {print $3; exit}' "$AMEBA_RTOS_VERSION_HEADER")
+
+if [ -z "$AMEBA_RTOS_VERSION_MAJOR" ] || [ -z "$AMEBA_RTOS_VERSION_MINOR" ] || [ -z "$AMEBA_RTOS_VERSION_PATCH" ]; then
+    echo "[ERROR] Failed to parse Ameba RTOS version from: $AMEBA_RTOS_VERSION_HEADER"
+    return 1
+fi
+
+AMEBA_RTOS_VERSION="${AMEBA_RTOS_VERSION_MAJOR}.${AMEBA_RTOS_VERSION_MINOR}.${AMEBA_RTOS_VERSION_PATCH}"
+AMEBARTOS_VERSION="AMEBARTOS_V${AMEBA_RTOS_VERSION_MAJOR}_${AMEBA_RTOS_VERSION_MINOR}"
+
+echo "Detected Ameba RTOS version: $AMEBA_RTOS_VERSION"
+
+case "$AMEBARTOS_VERSION" in
+    AMEBARTOS_V1_3|AMEBARTOS_V1_2|AMEBARTOS_V1_1)
         ;;
     *)
-        echo "[ERROR] Unsupported Ameba RTOS branch: ${CTX_RTOS_BRANCH:-detached HEAD}"
+        echo "[ERROR] Unsupported Ameba RTOS version: $AMEBA_RTOS_VERSION ($AMEBARTOS_VERSION)"
         return 1
         ;;
 esac
 
-echo "Detected Ameba RTOS branch: $CTX_RTOS_BRANCH"
 echo "AMEBARTOS_VERSION: $AMEBARTOS_VERSION"
 
 cd ../connectedhomeip

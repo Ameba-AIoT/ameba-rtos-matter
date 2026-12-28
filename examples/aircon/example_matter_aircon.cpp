@@ -16,7 +16,6 @@
  *    See the License for the specific language governing permissions and
  *    limitations under the License.
  */
-
 #include <FreeRTOS.h>
 #include <task.h>
 #include <basic_types.h>
@@ -32,6 +31,7 @@
 
 static void example_matter_aircon_task(void *pvParameters)
 {
+    vTaskDelay(10000);
     matter_wifi_wait();
 
     ChipLogProgress(DeviceLayer, "Matter Room Air-Conditioner Example!");
@@ -66,6 +66,10 @@ static void example_matter_aircon_task(void *pvParameters)
 
 extern "C" void example_matter_aircon(void)
 {
+    /* Factory-data decoding in matter_core_init() (FactoryDataProvider::Init)
+     * needs more than 4 KB stack: 2 KB read buffer + protobuf decode chain +
+     * 1 KB matter_utils field callback buffer. Keep 2048 words like the other
+     * examples; this task deletes itself after initialization. */
     if (xTaskCreate(example_matter_aircon_task, ((const char *)"example_matter_aircon_task"), 2048, NULL, tskIDLE_PRIORITY + 1, NULL) != pdPASS) {
         ChipLogProgress(DeviceLayer, "%s xTaskCreate(example_matter_aircon_task) failed", __FUNCTION__);
     }

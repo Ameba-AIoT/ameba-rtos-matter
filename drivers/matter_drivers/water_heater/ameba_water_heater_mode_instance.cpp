@@ -16,7 +16,7 @@
  *    See the License for the specific language governing permissions and
  *    limitations under the License.
  */
-
+#include <app/util/af-types.h>
 #include <water_heater/ameba_water_heater_mode_delegate.h>
 #include <water_heater/ameba_water_heater_mode_instance.h>
 
@@ -26,9 +26,9 @@ using namespace chip::app::Clusters;
 using namespace chip::app::Clusters::WaterHeaterMode;
 using chip::Protocols::InteractionModel::Status;
 
-static ModeBase::Instance * gAmebaWaterHeaterModeInstance = nullptr;
+static ModeBase::Instance *gAmebaWaterHeaterModeInstance = nullptr;
 
-ModeBase::Instance * WaterHeaterMode::GetAmebaWaterHeaterModeInstance(void)
+ModeBase::Instance *WaterHeaterMode::GetAmebaWaterHeaterModeInstance(void)
 {
     return gAmebaWaterHeaterModeInstance;
 }
@@ -37,7 +37,7 @@ CHIP_ERROR WaterHeaterMode::AmebaWaterHeaterModeInstanceInit(EndpointId endpoint
 {
     VerifyOrReturnError(gAmebaWaterHeaterModeInstance == nullptr, CHIP_ERROR_INTERNAL);
 
-    auto * delegate = GetAmebaWaterHeaterModeDelegate();
+    auto *delegate = GetAmebaWaterHeaterModeDelegate();
     VerifyOrReturnError(delegate != nullptr, CHIP_ERROR_INTERNAL);
 
     gAmebaWaterHeaterModeInstance = new ModeBase::Instance(delegate, endpoint, WaterHeaterMode::Id, 0x0);
@@ -50,34 +50,31 @@ CHIP_ERROR WaterHeaterMode::AmebaWaterHeaterModeInstanceInit(EndpointId endpoint
 
 void WaterHeaterMode::AmebaWaterHeaterModeInstanceShutdown(void)
 {
-    if (gAmebaWaterHeaterModeInstance != nullptr)
-    {
+    if (gAmebaWaterHeaterModeInstance != nullptr) {
         gAmebaWaterHeaterModeInstance->Shutdown();
         delete gAmebaWaterHeaterModeInstance;
         gAmebaWaterHeaterModeInstance = nullptr;
     }
 }
 
-void emberAfWaterHeaterModeClusterInitCallback(chip::EndpointId endpointId)
+void MatterWaterHeaterModeClusterInitCallback(chip::EndpointId endpointId)
 {
     CHIP_ERROR ret = CHIP_NO_ERROR;
 
     ret = AmebaWaterHeaterModeDelegateInit(endpointId);
-    if (ret != CHIP_NO_ERROR)
-    {
+    if (ret != CHIP_NO_ERROR) {
         ChipLogProgress(Zcl, "AmebaWaterHeaterModeDelegateInit Failed");
         return;
     }
 
     ret = AmebaWaterHeaterModeInstanceInit(endpointId);
-    if (ret != CHIP_NO_ERROR)
-    {
+    if (ret != CHIP_NO_ERROR) {
         ChipLogProgress(Zcl, "AmebaWaterHeaterModeInstanceInit Failed");
         return;
     }
 }
 
-void emberAfWaterHeaterModeClusterShutdownCallback(chip::EndpointId endpointId)
+void MatterWaterHeaterModeClusterShutdownCallback(chip::EndpointId endpointId, MatterClusterShutdownType shutdownType)
 {
     AmebaWaterHeaterModeInstanceShutdown();
     AmebaWaterHeaterModeDelegateShutdown();

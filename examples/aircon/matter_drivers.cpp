@@ -2,7 +2,7 @@
  *    This module is a confidential and proprietary property of RealTek and
  *    possession or use of this module requires written permission of RealTek.
  *
- *    Copyright(c) 2024, Realtek Semiconductor Corporation. All rights reserved.
+ *    Copyright(c) 2025, Realtek Semiconductor Corporation. All rights reserved.
  *
  *    Licensed under the Apache License, Version 2.0 (the "License");
  *    you may not use this file except in compliance with the License.
@@ -46,6 +46,9 @@ using chip::Protocols::InteractionModel::Status;
 #elif defined(CONFIG_AMEBAGREEN2)
 #define FAN_PIN      PA_6
 #define DHT_DATA_PIN PA_26
+#elif defined(CONFIG_RTL8720F)
+#define FAN_PIN      PA_21
+#define DHT_DATA_PIN PA_24
 #endif
 
 MatterRoomAirCon aircon;

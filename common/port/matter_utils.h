@@ -16,7 +16,6 @@
  *    See the License for the specific language governing permissions and
  *    limitations under the License.
  */
-
 #ifndef _RTK_MATTER_UTILS_H_
 #define _RTK_MATTER_UTILS_H_
 
@@ -28,56 +27,59 @@ extern "C" {
  *               Factory Data Structure
  ******************************************************/
 
-typedef struct
-{
-    uint8_t value[68];
+#if defined(CONFIG_ENABLE_AMEBA_FACTORY_DATA) && CONFIG_ENABLE_AMEBA_FACTORY_DATA
+#define FACTORY_DATA_STRING_SIZE   68
+#define FACTORY_DATA_CERT_SIZE     602
+#define FACTORY_DATA_VERIFIER_SIZE 256
+#else
+#define FACTORY_DATA_STRING_SIZE   1
+#define FACTORY_DATA_CERT_SIZE     1
+#define FACTORY_DATA_VERIFIER_SIZE 1
+#endif
+
+typedef struct {
+    uint8_t value[FACTORY_DATA_STRING_SIZE];
     size_t len;
 } FactoryDataString;
 
-typedef struct
-{
-    uint8_t value[602];
+typedef struct {
+    uint8_t value[FACTORY_DATA_CERT_SIZE];
     size_t len;
 } CertDataString;
 
-typedef struct
-{
-    uint8_t value[256];
+typedef struct {
+    uint8_t value[FACTORY_DATA_VERIFIER_SIZE];
     size_t len;
 } VerifierDataString;
 
-typedef struct  
-{
-    int passcode; 
+typedef struct {
+    int passcode;
     int discriminator;
     int spake2_it;
     FactoryDataString spake2_salt;
     VerifierDataString spake2_verifier;
 } CommissionableData;
 
-typedef struct 
-{
+typedef struct {
     CertDataString dac_cert;
     FactoryDataString dac_key;
     CertDataString pai_cert;
     CertDataString cd;
 } DeviceAttestationCredentials;
 
-typedef struct 
-{
+typedef struct {
     int vendor_id;
     FactoryDataString vendor_name;
     int product_id;
     FactoryDataString product_name;
     int hw_ver;
-    FactoryDataString hw_ver_string; 
+    FactoryDataString hw_ver_string;
     FactoryDataString mfg_date;
     FactoryDataString serial_num;
     FactoryDataString rd_id_uid;
 } DeviceInstanceInfo;
 
-typedef struct
-{
+typedef struct {
     CommissionableData cdata;
     DeviceAttestationCredentials dac;
     DeviceInstanceInfo dii;
@@ -186,7 +188,7 @@ typedef enum {
  * @param[out]  signature: Pointer to the buffer where the signature will be stored.
  * @returns  0 on success, negative value otherwise.
  */
-int matter_ecdsa_sign_msg(const unsigned char *msg, size_t msg_size , unsigned char *signature);
+int matter_ecdsa_sign_msg(const unsigned char *msg, size_t msg_size, unsigned char *signature);
 
 /**
  * @brief Generate a Certificate Signing Request (CSR) for a CASE Session using the Operational Keypair.
@@ -216,7 +218,7 @@ int matter_get_publickey(uint8_t *pubkey, size_t pubkey_size);
  * @param[out]  signature: Pointer to the buffer where the signature will be stored.
  * @returns  0 on success, negative value otherwise.
  */
-int matter_get_signature(uint8_t *pub_buf, size_t pub_size, const unsigned char *msg, size_t msg_size , unsigned char *signature);
+int matter_get_signature(uint8_t *pub_buf, size_t pub_size, const unsigned char *msg, size_t msg_size, unsigned char *signature);
 
 /**
  * @brief Serializes the Operational Keypair.

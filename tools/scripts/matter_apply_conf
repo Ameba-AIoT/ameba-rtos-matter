@@ -18,28 +18,35 @@ matter_device_configs=(
 
 valid_device_configs=false
 
-AMEBA_RTOS_BRANCH=$(git -C "$PATH_TO_AMEBA_RTOS" branch --show-current)
+AMEBA_RTOS_VERSION_HEADER="$PATH_TO_AMEBA_RTOS/component/soc/common/include/ameba_rtos_version.h"
 
-case "$AMEBA_RTOS_BRANCH" in
-  master)
-    AMEBARTOS_VERSION="AMEBARTOS_MASTER"
-    ;;
-  release/v1.3)
-    AMEBARTOS_VERSION="AMEBARTOS_V1_3"
-    ;;
-  release/v1.2)
-    AMEBARTOS_VERSION="AMEBARTOS_V1_2"
-    ;;
-  release/v1.1)
-    AMEBARTOS_VERSION="AMEBARTOS_V1_1"
+if [ ! -f "$AMEBA_RTOS_VERSION_HEADER" ]; then
+  echo "[ERROR] Ameba RTOS version header not found: $AMEBA_RTOS_VERSION_HEADER"
+  exit 1
+fi
+
+AMEBA_RTOS_VERSION_MAJOR=$(awk '/^#define[[:space:]]+AMEBA_RTOS_VERSION_MAJOR[[:space:]]+[0-9]+/ {print $3; exit}' "$AMEBA_RTOS_VERSION_HEADER")
+AMEBA_RTOS_VERSION_MINOR=$(awk '/^#define[[:space:]]+AMEBA_RTOS_VERSION_MINOR[[:space:]]+[0-9]+/ {print $3; exit}' "$AMEBA_RTOS_VERSION_HEADER")
+AMEBA_RTOS_VERSION_PATCH=$(awk '/^#define[[:space:]]+AMEBA_RTOS_VERSION_PATCH[[:space:]]+[0-9]+/ {print $3; exit}' "$AMEBA_RTOS_VERSION_HEADER")
+
+if [ -z "$AMEBA_RTOS_VERSION_MAJOR" ] || [ -z "$AMEBA_RTOS_VERSION_MINOR" ] || [ -z "$AMEBA_RTOS_VERSION_PATCH" ]; then
+  echo "[ERROR] Failed to parse Ameba RTOS version from: $AMEBA_RTOS_VERSION_HEADER"
+  exit 1
+fi
+
+AMEBA_RTOS_VERSION="${AMEBA_RTOS_VERSION_MAJOR}.${AMEBA_RTOS_VERSION_MINOR}.${AMEBA_RTOS_VERSION_PATCH}"
+AMEBARTOS_VERSION="AMEBARTOS_V${AMEBA_RTOS_VERSION_MAJOR}_${AMEBA_RTOS_VERSION_MINOR}"
+
+case "$AMEBARTOS_VERSION" in
+  AMEBARTOS_V1_3|AMEBARTOS_V1_2|AMEBARTOS_V1_1)
     ;;
   *)
-    echo "[ERROR] Unsupported Ameba RTOS branch: ${CTX_RTOS_BRANCH:-detached HEAD}"
+    echo "[ERROR] Unsupported Ameba RTOS version: $AMEBA_RTOS_VERSION ($AMEBARTOS_VERSION)"
     exit 1
     ;;
 esac
 
-echo "Detected Ameba RTOS branch: $CTX_RTOS_BRANCH"
+echo "Detected Ameba RTOS version: $AMEBA_RTOS_VERSION"
 echo "Ameba RTOS version: $AMEBARTOS_VERSION"
 
 list_matter_device_configs() {
