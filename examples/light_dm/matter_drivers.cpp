@@ -44,6 +44,9 @@ using chip::Protocols::InteractionModel::Status;
 #elif defined(CONFIG_AMEBAGREEN2)
 #define PWM_LED      PA_6
 #define GPIO_IRQ_PIN PA_26
+#elif defined(CONFIG_RTL8720F)
+#define PWM_LED      PA_21
+#define GPIO_IRQ_PIN PA_24
 #endif
 
 MatterLED led;

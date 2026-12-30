@@ -44,6 +44,9 @@ list(
 	-std=gnu++17
 	-fno-rtti
 	-Wno-register
+	-fno-exceptions
+	-fno-unwind-tables
+	-fno-asynchronous-unwind-tables
 )
 
 # RTL8720F's ameba_boot.h uses C11-only _Static_assert, but ameba.h includes it

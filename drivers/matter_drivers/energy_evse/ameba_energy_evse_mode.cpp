@@ -2,7 +2,7 @@
  *    This module is a confidential and proprietary property of RealTek and
  *    possession or use of this module requires written permission of RealTek.
  *
- *    Copyright(c) 2024, Realtek Semiconductor Corporation. All rights reserved.
+ *    Copyright(c) 2025, Realtek Semiconductor Corporation. All rights reserved.
  *
  *    Licensed under the Apache License, Version 2.0 (the "License");
  *    you may not use this file except in compliance with the License.
@@ -16,6 +16,7 @@
  *    See the License for the specific language governing permissions and
  *    limitations under the License.
  */
+#include <app/util/af-types.h>
 #include <app-common/zap-generated/attributes/Accessors.h>
 #include <energy_evse/ameba_energy_evse_mode.h>
 
@@ -83,7 +84,7 @@ void EnergyEvseMode::Shutdown()
     gEnergyEvseModeDelegate.reset();
 }
 
-void emberAfEnergyEvseModeClusterInitCallback(chip::EndpointId endpointId)
+void MatterEnergyEvseModeClusterInitCallback(chip::EndpointId endpointId)
 {
     VerifyOrDie(!gEnergyEvseModeDelegate && !gEnergyEvseModeInstance);
     gEnergyEvseModeDelegate = std::make_unique<EnergyEvseMode::EnergyEvseModeDelegate>();
@@ -91,7 +92,7 @@ void emberAfEnergyEvseModeClusterInitCallback(chip::EndpointId endpointId)
     TEMPORARY_RETURN_IGNORED gEnergyEvseModeInstance->Init();
 }
 
-void emberAfEnergyEvseModeClusterShutdownCallback(chip::EndpointId endpointId)
+void MatterEnergyEvseModeClusterShutdownCallback(chip::EndpointId endpointId, MatterClusterShutdownType shutdownType)
 {
     if (gEnergyEvseModeInstance) {
         gEnergyEvseModeInstance->Shutdown();

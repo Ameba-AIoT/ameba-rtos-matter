@@ -16,7 +16,7 @@
  *    See the License for the specific language governing permissions and
  *    limitations under the License.
  */
-
+#include <app/util/af-types.h>
 #include <air_quality/ameba_air_quality_instance.h>
 
 using namespace chip;
@@ -25,7 +25,7 @@ using namespace chip::app::Clusters;
 using namespace chip::app::Clusters::AirQuality;
 
 namespace {
-static Instance * gAmebaAirQualityInstance = nullptr;
+static Instance *gAmebaAirQualityInstance = nullptr;
 } // namespace
 
 void AirQuality::SetAirQuality(AirQualityEnum aNewAirQuality)
@@ -44,7 +44,7 @@ AirQualityEnum AirQuality::CurrentAirQuality(void)
     return AirQualityEnum::kUnknown;
 }
 
-Instance * AirQuality::GetAmebaAirQualityInstance(void)
+Instance *AirQuality::GetAmebaAirQualityInstance(void)
 {
     return gAmebaAirQualityInstance;
 }
@@ -54,10 +54,10 @@ CHIP_ERROR AirQuality::AmebaAirQualityInstanceInit(EndpointId endpoint)
     VerifyOrReturnError(gAmebaAirQualityInstance == nullptr, CHIP_ERROR_INTERNAL);
 
     chip::BitMask<AirQuality::Feature, uint32_t> Features(
-        AirQuality::Feature::kModerate,
-        AirQuality::Feature::kFair,
-        AirQuality::Feature::kVeryPoor,
-        AirQuality::Feature::kExtremelyPoor);
+                    AirQuality::Feature::kModerate,
+                    AirQuality::Feature::kFair,
+                    AirQuality::Feature::kVeryPoor,
+                    AirQuality::Feature::kExtremelyPoor);
 
     gAmebaAirQualityInstance = new AirQuality::Instance(endpoint, Features);
     VerifyOrReturnError(gAmebaAirQualityInstance != nullptr, CHIP_ERROR_INTERNAL);
@@ -75,19 +75,18 @@ void AirQuality::AmebaAirQualityInstanceShutdown(void)
     }
 }
 
-void emberAfAirQualityClusterInitCallback(chip::EndpointId endpointId)
+void MatterAirQualityClusterInitCallback(chip::EndpointId endpointId)
 {
     CHIP_ERROR ret = CHIP_NO_ERROR;
 
     ret = AmebaAirQualityInstanceInit(endpointId);
-    if (ret != CHIP_NO_ERROR)
-    {
+    if (ret != CHIP_NO_ERROR) {
         ChipLogProgress(Zcl, "AmebaAirQualityInstanceInit Failed");
         return;
     }
 }
 
-void emberAfAirQualityClusterShutdownCallback(chip::EndpointId endpoint)
+void MatterAirQualityClusterShutdownCallback(chip::EndpointId endpoint, MatterClusterShutdownType shutdownType)
 {
     AmebaAirQualityInstanceShutdown();
 }

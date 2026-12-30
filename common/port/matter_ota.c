@@ -63,19 +63,27 @@ static flash_t matter_ota_flash;
 typedef update_ota_target_hdr ameba_ota_hdr_t;
 typedef Manifest_TypeDef ameba_ota_manifest_t;
 
-ota_context matterCtx = {0};
-update_ota_ctrl_info matterOtaCtrl = {0};
 update_ota_target_hdr matterOtaTargetHdr = {0};
 #define MATTER_OTA_MANIFEST_SIZE    ((uint32_t)sizeof(ameba_ota_manifest_t))
 #else
 typedef ota_hdr_manager_t ameba_ota_hdr_t;
 typedef ota_manifest_t ameba_ota_manifest_t;
 
-ota_context_t matterCtx = {0};
-ota_download_ctrl_t matterOtaCtrl = {0};
 ota_hdr_manager_t matterOtaTargetHdr = {0};
 #define MATTER_OTA_MANIFEST_SIZE    ((uint32_t)sizeof(ameba_ota_manifest_t))
 #endif
+
+typedef struct {
+    u32 ImgId;
+    u32 FlashAddr;
+    u8  index;
+    u8  slotIdx;
+    u8  targetIdx;
+    u8  Index;
+    u8  SlotIdx;
+} matter_ota_ctrl_t;
+
+matter_ota_ctrl_t matterOtaCtrl = {0};
 
 _Static_assert(MATTER_OTA_MANIFEST_SIZE <= MATTER_OTA_SECTOR_SIZE,
                "manifest header must fit in the first flash sector");
@@ -561,26 +569,13 @@ void matter_ota_prepare_partition(void)
     matter_ota_sig_hdr_size = 0;
 #endif
 
-    memset(&matterCtx, 0, sizeof(matterCtx));
     memset(&matterOtaCtrl, 0, sizeof(matterOtaCtrl));
     memset(&matterOtaTargetHdr, 0, sizeof(matterOtaTargetHdr));
 
-#if defined(CONFIG_AMEBARTOS_V1_0) || defined(CONFIG_AMEBARTOS_V1_1)
-    matterCtx.otactrl = &matterOtaCtrl;
-    matterCtx.otaTargetHdr = &matterOtaTargetHdr;
-
-    matterCtx.otactrl->ImgId = OTA_IMGID_APP;
-    matterCtx.otaTargetHdr->FileImgHdr[OTA_INDEX_1].ImgID = OTA_IMGID_APP;
-    matterCtx.otaTargetHdr->FileImgHdr[OTA_INDEX_2].ImgID = OTA_IMGID_APP;
-#else
-    matterCtx.otaCtrl = &matterOtaCtrl;
-    matterCtx.otaHdrManager = &matterOtaTargetHdr;
-
     /* only ImgID is read by ota_update_manifest(). */
-    matterCtx.otaCtrl->ImgId = OTA_IMGID_APP;
-    matterCtx.otaHdrManager->FileImgHdr[OTA_INDEX_1].ImgID = OTA_IMGID_APP;
-    matterCtx.otaHdrManager->FileImgHdr[OTA_INDEX_2].ImgID = OTA_IMGID_APP;
-#endif
+    matterOtaCtrl.ImgId = OTA_IMGID_APP;
+    matterOtaTargetHdr.FileImgHdr[OTA_INDEX_1].ImgID = OTA_IMGID_APP;
+    matterOtaTargetHdr.FileImgHdr[OTA_INDEX_2].ImgID = OTA_IMGID_APP;
 
     if (ota_get_cur_index(OTA_IMGID_APP) == OTA_INDEX_1) {
         index = OTA_INDEX_1;
@@ -593,19 +588,16 @@ void matter_ota_prepare_partition(void)
     }
 
 #if defined(CONFIG_AMEBARTOS_V1_0) || defined(CONFIG_AMEBARTOS_V1_1)
-    matterCtx.otactrl->index = index;
-    matterCtx.otactrl->targetIdx = slot_idx;
-    matterCtx.otactrl->FlashAddr = matter_ota_new_firmware_addr_start;
+    matterOtaCtrl.index = index;
+    matterOtaCtrl.targetIdx = slot_idx;
+#elif defined(CONFIG_AMEBARTOS_V1_2)
+    matterOtaCtrl.index = index;
+    matterOtaCtrl.slotIdx = slot_idx;
 #else
-#if defined(CONFIG_AMEBARTOS_V1_2)
-    matterCtx.otaCtrl->index = index;
-    matterCtx.otaCtrl->slotIdx = slot_idx;
-#else
-    matterCtx.otaCtrl->Index = index;
-    matterCtx.otaCtrl->SlotIdx = slot_idx;
+    matterOtaCtrl.Index = index;
+    matterOtaCtrl.SlotIdx = slot_idx;
 #endif
-    matterCtx.otaCtrl->FlashAddr = matter_ota_new_firmware_addr_start;
-#endif
+    matterOtaCtrl.FlashAddr = matter_ota_new_firmware_addr_start;
 
 #if defined(CONFIG_OTA_FW_SIGN_VERIFY) && (CONFIG_OTA_FW_SIGN_VERIFY == 1)
     matter_ota_sig_slot_idx = slot_idx;
@@ -905,7 +897,7 @@ static int8_t matter_ota_verify_image(void)
 #if !defined(CONFIG_AMEBARTOS_V1_0) && !defined(CONFIG_AMEBARTOS_V1_1) && !defined(CONFIG_AMEBARTOS_V1_2)
 static int8_t matter_ota_commit_manifest(uint8_t index)
 {
-    ameba_ota_manifest_t *manifest = &(matterCtx.otaHdrManager->Manifest[index]);
+    ameba_ota_manifest_t *manifest = &(matterOtaTargetHdr.Manifest[index]);
     uint32_t base = matter_ota_new_firmware_addr_start;
 
     if (flash_burst_write(&matter_ota_flash,
@@ -941,22 +933,22 @@ int8_t matter_ota_update_signature(void)
 #endif
 
 #if defined(CONFIG_AMEBARTOS_V1_0) || defined(CONFIG_AMEBARTOS_V1_1)
-    index = matterCtx.otactrl->index;
-    slot_idx = matterCtx.otactrl->targetIdx;
-    memcpy(&(matterCtx.otaTargetHdr->Manifest[index]), matter_ota_manifest, MATTER_OTA_MANIFEST_SIZE);
+    index = matterOtaCtrl.index;
+    slot_idx = matterOtaCtrl.targetIdx;
+    memcpy(&(matterOtaTargetHdr.Manifest[index]), matter_ota_manifest, MATTER_OTA_MANIFEST_SIZE);
 
 #if defined(CONFIG_AMEBASMART)
     if (boot_from_nor) { // NOR
-        if (!ota_update_manifest(matterCtx.otaTargetHdr, slot_idx, index)) {
+        if (!ota_update_manifest((&matterOtaTargetHdr), slot_idx, index)) {
             return OTA_ERROR;
         }
     } else { // NAND
-        if (!matter_ota_nand_flash_update_manifest(matterCtx.otaTargetHdr, slot_idx, index)) {
+        if (!matter_ota_nand_flash_update_manifest((&matterOtaTargetHdr), slot_idx, index)) {
             return OTA_ERROR;
         }
     }
 #else
-    if (!ota_update_manifest(matterCtx.otaTargetHdr, slot_idx, index)) {
+    if (!ota_update_manifest((&matterOtaTargetHdr), slot_idx, index)) {
         return OTA_ERROR;
     }
 #endif // CONFIG_AMEBASMART
@@ -964,27 +956,27 @@ int8_t matter_ota_update_signature(void)
 #else
 
 #if defined(CONFIG_AMEBARTOS_V1_2)
-    index = matterCtx.otaCtrl->index;
-    slot_idx = matterCtx.otaCtrl->slotIdx;
+    index = matterOtaCtrl.index;
+    slot_idx = matterOtaCtrl.slotIdx;
 #else
-    index = matterCtx.otaCtrl->Index;
-    slot_idx = matterCtx.otaCtrl->SlotIdx;
+    index = matterOtaCtrl.Index;
+    slot_idx = matterOtaCtrl.SlotIdx;
 #endif
-    memcpy(&(matterCtx.otaHdrManager->Manifest[index]), matter_ota_manifest, MATTER_OTA_MANIFEST_SIZE);
+    memcpy(&(matterOtaTargetHdr.Manifest[index]), matter_ota_manifest, MATTER_OTA_MANIFEST_SIZE);
 
 #if defined(CONFIG_AMEBARTOS_V1_2)
 #if defined(CONFIG_AMEBASMART)
     if (boot_from_nor) { // NOR
-        if (ota_storage_update_manifest(matterCtx.otaHdrManager, slot_idx, index) != OTA_OK) {
+        if (ota_storage_update_manifest((&matterOtaTargetHdr), slot_idx, index) != OTA_OK) {
             return OTA_ERROR;
         }
     } else { // NAND
-        if (!matter_ota_nand_flash_update_manifest(matterCtx.otaHdrManager, slot_idx, index)) {
+        if (!matter_ota_nand_flash_update_manifest((&matterOtaTargetHdr), slot_idx, index)) {
             return OTA_ERROR;
         }
     }
 #else
-    if (ota_storage_update_manifest(matterCtx.otaHdrManager, slot_idx, index) != OTA_OK) {
+    if (ota_storage_update_manifest((&matterOtaTargetHdr), slot_idx, index) != OTA_OK) {
         return OTA_ERROR;
     }
 #endif // CONFIG_AMEBASMART
@@ -995,7 +987,7 @@ int8_t matter_ota_update_signature(void)
             return OTA_ERROR;
         }
     } else { // NAND
-        if (!matter_ota_nand_flash_update_manifest(matterCtx.otaHdrManager, slot_idx, index)) {
+        if (!matter_ota_nand_flash_update_manifest((&matterOtaTargetHdr), slot_idx, index)) {
             return OTA_ERROR;
         }
     }
@@ -1077,7 +1069,7 @@ static void matter_ota_abort_task(void *pvParameters)
 
 void matter_ota_create_abort_task(void)
 {
-    if (xTaskCreate(matter_ota_abort_task, "matter_ota_abort", 2048, NULL, tskIDLE_PRIORITY + 1, NULL) != pdPASS) {
+    if (xTaskCreate(matter_ota_abort_task, "matter_ota_abort", 512, NULL, tskIDLE_PRIORITY + 1, NULL) != pdPASS) {
         RTK_LOGE(TAG, "[%s] Failed to create matter_ota_abort_task\n", __FUNCTION__);
     }
 }

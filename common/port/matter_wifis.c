@@ -42,10 +42,14 @@
 #define SCAN_RECORD_SSID_OFFSET     14
 #define MAX_SSID_LEN                32
 
+#ifndef MATTER_WIFI_SCAN_MAX_RESULTS
+#define MATTER_WIFI_SCAN_MAX_RESULTS 16
+#endif
+
 static const char *const TAG = "MATTER_WIFIS";
 u32 apNum = 0; // no of total AP scanned
 static u8 matter_wifi_trigger = 0;
-static rtw_scan_result_t matter_userdata[65] = {0};
+static rtw_scan_result_t matter_userdata[MATTER_WIFI_SCAN_MAX_RESULTS] = {0};
 static char *matter_ssid;
 rtw_mac_t ap_bssid;
 rtw_security_t sta_security_type;
@@ -144,11 +148,15 @@ static rtw_result_t matter_scan_result_handler(uint32_t scanned_AP_num, void *us
         }
         //print each scan result on one channel
         for (int i = 0; i < scanned_AP_num; i++) {
+            if (apNum >= MATTER_WIFI_SCAN_MAX_RESULTS) {
+                break;
+            }
             scanned_AP_info = (rtw_scan_result_t *)(scan_buf + i * sizeof(rtw_scan_result_t));
 
-            RTK_LOGI(TAG, "%d\t ", ++apNum);
-            memcpy(&matter_userdata[i], scanned_AP_info, sizeof(rtw_scan_result_t));
-            print_matter_scan_result(&matter_userdata[i]);
+            RTK_LOGI(TAG, "%d\t ", apNum + 1);
+            memcpy(&matter_userdata[apNum], scanned_AP_info, sizeof(rtw_scan_result_t));
+            print_matter_scan_result(&matter_userdata[apNum]);
+            apNum++;
         }
         rtos_mem_free(scan_buf);
         ret = RTW_SUCCESS;

@@ -25,6 +25,18 @@
 #include <ameba_flashcfg.h>
 #include <flash_api.h>
 #include <os_wrapper.h>
+#include <ameba_rtos_version.h>
+
+/*
+ * Ameba RTOS VFS API compatibility.
+ */
+#if !defined(VFS_TARGET_FLASH_VFS1)
+#define VFS_TARGET_FLASH_VFS1 VFS_REGION_1
+static inline char *vfs_get_prefix(int target)
+{
+    return find_vfs_tag((char)target);
+}
+#endif
 
 extern FILE *fopen(const char *filename, const char *mode);
 extern int fclose(FILE *stream);
@@ -55,7 +67,7 @@ int rt_kv_deinit(void)
         goto exit;
     }
 
-    kv_matter_prefix = find_vfs_tag(VFS_REGION_1);
+    kv_matter_prefix = vfs_get_prefix(VFS_TARGET_FLASH_VFS1);
     if (kv_matter_prefix == NULL) {
         goto exit;
     }
@@ -94,7 +106,7 @@ int rt_kv_deinit(void)
     }
 #endif
 
-    kv_matter_prefix = find_vfs_tag(VFS_REGION_1);
+    kv_matter_prefix = vfs_get_prefix(VFS_TARGET_FLASH_VFS1);
     if (kv_matter_prefix == NULL) {
         VFS_DBG(VFS_ERROR, "KV init fail");
         goto exit;
@@ -168,7 +180,7 @@ int32_t rt_kv_size(const char *key)
         goto exit;
     }
 
-    kv_matter_prefix = find_vfs_tag(VFS_REGION_1);
+    kv_matter_prefix = vfs_get_prefix(VFS_TARGET_FLASH_VFS1);
     if (kv_matter_prefix == NULL) {
         goto exit;
     }

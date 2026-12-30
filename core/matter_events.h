@@ -1,24 +1,32 @@
-/********************************************************************************
-  *
-  * This module is a confidential and proprietary property of RealTek and
-  * possession or use of this module requires written permission of RealTek.
-  *
-  * Copyright(c) 2016, Realtek Semiconductor Corporation. All rights reserved.
-  *
-********************************************************************************/
-
+/*
+ *    This module is a confidential and proprietary property of RealTek and
+ *    possession or use of this module requires written permission of RealTek.
+ *
+ *    Copyright(c) 2025, Realtek Semiconductor Corporation. All rights reserved.
+ *
+ *    Licensed under the Apache License, Version 2.0 (the "License");
+ *    you may not use this file except in compliance with the License.
+ *    You may obtain a copy of the License at
+ *
+ *        http://www.apache.org/licenses/LICENSE-2.0
+ *
+ *    Unless required by applicable law or agreed to in writing, software
+ *    distributed under the License is distributed on an "AS IS" BASIS,
+ *    WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ *    See the License for the specific language governing permissions and
+ *    limitations under the License.
+ */
 #pragma once
 
+#include <platform_autoconf.h>
 #include <platform/CHIPDeviceLayer.h>
 #include <app/ConcreteAttributePath.h>
 
 struct AppEvent;
 typedef void (*EventHandler)(AppEvent *);
 
-struct AppEvent
-{
-    enum AppEventTypes
-    {
+struct AppEvent {
+    enum AppEventTypes {
         kEventType_Uplink = 0,
         kEventType_Downlink_OnOff,
         kEventType_Downlink_Identify,
@@ -53,17 +61,20 @@ struct AppEvent
 
     uint16_t Type;
     chip::app::ConcreteAttributePath path;
-    union
-    {
-       uint8_t _u8;
-       uint16_t _u16;
-       uint32_t _u32;
-       uint64_t _u64;
-       int8_t _i8;
-       int16_t _i16;
-       int32_t _i32;
-       int64_t _i64;
-       char _str[256];
+    union {
+        uint8_t _u8;
+        uint16_t _u16;
+        uint32_t _u32;
+        uint64_t _u64;
+        int8_t _i8;
+        int16_t _i16;
+        int32_t _i32;
+        int64_t _i64;
+#if defined(CONFIG_MATTER_EVENT_STRING_SIZE)
+        char _str[CONFIG_MATTER_EVENT_STRING_SIZE];
+#else
+        char _str[256];
+#endif
     } value;
     EventHandler mHandler;
 };
@@ -75,8 +86,7 @@ namespace DeviceEventType {
 /**
  * Enumerates for Fabric Event
  */
-enum
-{
+enum {
     /**
      * Indicating the Commissioning session has been established
      */
